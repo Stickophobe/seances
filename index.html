@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Séances">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Séances</title>
+</head>
+<body>
+<main id="vue"></main>
+<nav id="onglets">
+  <button data-onglet="seance"><span class="ico">＋</span>Séance</button>
+  <button data-onglet="progres"><span class="ico">↗</span>Où j'en suis</button>
+  <button data-onglet="historique"><span class="ico">☰</span>Historique</button>
+  <button data-onglet="exercices"><span class="ico">⚙</span>Exercices</button>
+</nav>
+<div id="feuille" hidden><div class="voile"></div><div class="panneau"></div></div>
+<div id="toast" hidden></div>
+<script src="exercices.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
