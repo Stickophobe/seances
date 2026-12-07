@@ -69,7 +69,7 @@ function synchroniserDepart() {
   E.ajoutes = E.ajoutes || [];
   for (const d of window.EXERCICES_DEPART) {
     if (!d.rev) continue;
-    const x = E.exercices.find((e) => e.nom === d.nom);
+    const x = E.exercices.find((e) => e.nom === d.nom) || (d.ancienNom && E.exercices.find((e) => e.nom === d.ancienNom));
     if (!x) {
       if (d.nouveau && !E.ajoutes.includes(d.nom)) {
         E.exercices.push({ id: uid(), parCote: false, archive: false, ...d });
@@ -84,7 +84,7 @@ function synchroniserDepart() {
         if (en.exId === x.id && (en.charge === null || typeof en.charge !== "object")) en.charge = { g: en.charge ?? null, d: en.charge ?? null };
     }
     Object.assign(x, { parCote: false, deuxCotes: false }, d, { id: x.id, archive: x.archive });
-    delete x.nouveau;
+    delete x.nouveau; delete x.ancienNom;
   }
 }
 synchroniserDepart();

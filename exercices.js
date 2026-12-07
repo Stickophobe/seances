@@ -9,22 +9,22 @@ window.EXERCICES_DEPART = [
 
   // Épaule et haut du corps
   { nom: "Échauffement coiffe", groupe: "Épaule et haut du corps", mode: "reps", series: [15, 15], unite: "", charge: null, pas: 1, consigne: "Rotation externe légère + isométrie d'abaissement 3 × 10 s" },
-  { nom: "Rotation externe poulie", rev: 1, groupe: "Épaule et haut du corps", mode: "reps", series: [10, 10, 10], unite: "kg", charge: { g: 2.5, d: 2.5 }, pas: 1.25, deuxCotes: true, consigne: "Droite : coude au corps (0°), serviette, s'arrêter dès que la douleur dépasse 2/10. Gauche : 45° puis 90°. Tempo 2 s / 3 s. Note l'angle dans le commentaire" },
+  { nom: "Rotation externe poulie", rev: 2, groupe: "Épaule et haut du corps", mode: "reps", series: [10, 10, 10], unite: "kg", charge: { g: 2.5, d: 2.5 }, pas: 2.5, deuxCotes: true, consigne: "Machine : 2,5 kg minimum, paliers de 2,5 kg. Droite : coude au corps (0°), serviette ; OK si la douleur reste ≤ 2/10, ne monte pas d'une série à l'autre et a disparu dans l'heure, sinon rotation externe couchée. Gauche : 45° puis 90°. Tempo 2 s / 3 s. Note l'angle dans le commentaire" },
   { nom: "Rowing poulie", groupe: "Épaule et haut du corps", mode: "reps", series: [12, 12, 12], unite: "kg", charge: null, pas: 2.5, consigne: "Séance A. Départ par les omoplates, épaules basses" },
   { nom: "Face pull", groupe: "Épaule et haut du corps", mode: "reps", series: [12, 12, 12], unite: "kg", charge: null, pas: 2.5, consigne: "Séance B" },
-  { nom: "Scaption", rev: 1, groupe: "Épaule et haut du corps", mode: "reps", series: [10, 10, 10], unite: "kg", charge: 2, pas: 1, consigne: "Séance A. Jusqu'à hauteur d'épaules, jamais au-dessus. Pouces en haut, ou paumes vers le plafond (avant-bras)" },
+  { nom: "Scaption", rev: 2, groupe: "Épaule et haut du corps", mode: "reps", series: [10, 10, 10], unite: "kg", charge: 2.5, pas: 1.25, consigne: "Séance A. Disque de 2,5 kg (ou deux de 1,25 kg) : les haltères commencent à 4 kg. Jusqu'à hauteur d'épaules, jamais au-dessus. Pouces en haut, ou paumes vers le plafond (avant-bras)" },
   { nom: "Pompe plus inclinée", groupe: "Épaule et haut du corps", mode: "reps", series: [10, 10, 10], unite: "", charge: null, pas: 1, consigne: "Séance B. Mains sur banc, omoplates poussées en fin de mouvement" },
   { nom: "Iso rotation externe", groupe: "Épaule et haut du corps", mode: "secondes", series: [30, 30, 30, 30, 30], unite: "", charge: null, pas: 1, consigne: "Contre un montant, coude collé, 30-50 %, indolore" },
   { nom: "Iso abduction", groupe: "Épaule et haut du corps", mode: "secondes", series: [30, 30, 30, 30, 30], unite: "", charge: null, pas: 1, consigne: "Contre un montant, coude collé, 30-50 %, indolore" },
-  { nom: "Rotation externe couchée", rev: 1, nouveau: true, groupe: "Épaule et haut du corps", mode: "reps", series: [12, 12, 12], unite: "kg", charge: 1, pas: 0.5, parCote: true, consigne: "Repli si la poulie fait mal à droite : couché sur le côté, haltère léger, coude collé (serviette). Indolore" },
+  { nom: "Rotation externe couchée", rev: 2, nouveau: true, groupe: "Épaule et haut du corps", mode: "reps", series: [12, 12, 12], unite: "kg", charge: 1.25, pas: 1.25, parCote: true, consigne: "Repli si la poulie fait trop mal à droite : couché sur le côté, disque de 1,25 kg en main, coude collé (serviette). Indolore" },
   { nom: "Développé landmine", groupe: "Épaule et haut du corps", mode: "reps", series: [10, 10, 10], unite: "kg", charge: null, pas: 2.5, parCote: true, consigne: "À partir de la 3e semaine si l'épaule est verte. Léger" },
   { nom: "Marche de l'ours", groupe: "Épaule et haut du corps", mode: "secondes", series: [30, 30, 30], unite: "", charge: null, pas: 1, consigne: "À partir de mi-décembre : préparation aux chutes" },
 
   // Jambes et hanches
   { nom: "Presse à cuisses", groupe: "Jambes et hanches", mode: "reps", series: [12, 12, 12], unite: "kg", charge: null, pas: 5, consigne: "Pieds à plat haut sur la plateforme, descente en 3 s" },
   { nom: "Leg curl", groupe: "Jambes et hanches", mode: "reps", series: [12, 12, 12], unite: "kg", charge: null, pas: 2.5, consigne: "Ischios, protection du genou" },
-  { nom: "Abducteurs", rev: 1, groupe: "Jambes et hanches", mode: "reps", series: [15, 15, 15], unite: "kg", charge: 25, pas: 5, consigne: "Buste droit contre le dossier" },
-  { nom: "Adducteurs", groupe: "Jambes et hanches", mode: "reps", series: [12, 12, 12], unite: "kg", charge: 25, pas: 2.5, consigne: "" },
+  { nom: "Abducteurs (externes)", ancienNom: "Abducteurs", rev: 2, groupe: "Jambes et hanches", mode: "reps", series: [15, 15, 15], unite: "kg", charge: 25, pas: 5, consigne: "Machine à abducteurs, on écarte les jambes. Buste droit contre le dossier. Paliers de 5 kg" },
+  { nom: "Adducteurs (internes)", ancienNom: "Adducteurs", rev: 2, groupe: "Jambes et hanches", mode: "reps", series: [12, 12, 12], unite: "kg", charge: 25, pas: 5, consigne: "Machine à adducteurs, on serre les jambes. Paliers de 5 kg" },
   { nom: "Hip thrust", groupe: "Jambes et hanches", mode: "reps", series: [12, 12, 12], unite: "kg", charge: 20, pas: 2.5, consigne: "Dos sur banc" },
   { nom: "SDT roumain", rev: 1, groupe: "Jambes et hanches", mode: "reps", series: [10, 10, 10], unite: "kg", charge: 20, pas: 1, consigne: "Haltères, dos neutre, mouvement à la hanche. Variante : paumes vers le plafond (avant-bras)" },
   { nom: "Split squat", groupe: "Jambes et hanches", mode: "reps", series: [10, 10, 10], unite: "kg", charge: null, pas: 1, parCote: true, consigne: "Séance B. Genou sur le 2e orteil" },
