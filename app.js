@@ -64,6 +64,31 @@ function migrer() {
 }
 migrer();
 
+/** Applique les corrections de la liste de départ (champ rev) aux exercices déjà enregistrés. */
+function synchroniserDepart() {
+  E.ajoutes = E.ajoutes || [];
+  for (const d of window.EXERCICES_DEPART) {
+    if (!d.rev) continue;
+    const x = E.exercices.find((e) => e.nom === d.nom);
+    if (!x) {
+      if (d.nouveau && !E.ajoutes.includes(d.nom)) {
+        E.exercices.push({ id: uid(), parCote: false, archive: false, ...d });
+        E.ajoutes.push(d.nom);
+      }
+      continue;
+    }
+    if ((x.rev || 0) >= d.rev) continue;
+    if (d.deuxCotes && !x.deuxCotes) {
+      const toutes = E.enCours ? [...E.seances, E.enCours] : E.seances;
+      for (const s of toutes) for (const en of s.entrees)
+        if (en.exId === x.id && (en.charge === null || typeof en.charge !== "object")) en.charge = { g: en.charge ?? null, d: en.charge ?? null };
+    }
+    Object.assign(x, { parCote: false, deuxCotes: false }, d, { id: x.id, archive: x.archive });
+    delete x.nouveau;
+  }
+}
+synchroniserDepart();
+
 function sauver() { localStorage.setItem(CLE, JSON.stringify(E)); }
 sauver();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

@@ -4,35 +4,36 @@
 // pas : incrément des boutons + et − de la charge.
 window.EXERCICES_DEPART = [
   // Échauffement et cardio
-  { nom: "Vélo échauffement", groupe: "Échauffement et cardio", mode: "minutes", series: [10], unite: "niveau", charge: null, pas: 1, consigne: "8 à 10 min, charge augmentée toutes les 2 min" },
+  { nom: "Vélo échauffement", rev: 1, groupe: "Échauffement et cardio", mode: "minutes", series: [10], unite: "niveau", charge: 14, pas: 1, consigne: "Paliers de 2 min : niveau 8, 10, 12, 14, puis 1 min à 12 et 1 min à 10. Note le niveau du palier le plus haut" },
   { nom: "Vélo intervalles", groupe: "Échauffement et cardio", mode: "minutes", series: [9], unite: "niveau", charge: null, pas: 1, consigne: "6 × (30 s vite / 60 s lent)" },
 
   // Épaule et haut du corps
   { nom: "Échauffement coiffe", groupe: "Épaule et haut du corps", mode: "reps", series: [15, 15], unite: "", charge: null, pas: 1, consigne: "Rotation externe légère + isométrie d'abaissement 3 × 10 s" },
-  { nom: "Rotation externe poulie", groupe: "Épaule et haut du corps", mode: "reps", series: [12, 12, 12], unite: "kg", charge: 2.5, pas: 1.25, parCote: true, consigne: "Coude au corps, serviette, tempo 2 s / 3 s, effort 6-7/10" },
+  { nom: "Rotation externe poulie", rev: 1, groupe: "Épaule et haut du corps", mode: "reps", series: [10, 10, 10], unite: "kg", charge: { g: 2.5, d: 2.5 }, pas: 1.25, deuxCotes: true, consigne: "Droite : coude au corps (0°), serviette, s'arrêter dès que la douleur dépasse 2/10. Gauche : 45° puis 90°. Tempo 2 s / 3 s. Note l'angle dans le commentaire" },
   { nom: "Rowing poulie", groupe: "Épaule et haut du corps", mode: "reps", series: [12, 12, 12], unite: "kg", charge: null, pas: 2.5, consigne: "Séance A. Départ par les omoplates, épaules basses" },
   { nom: "Face pull", groupe: "Épaule et haut du corps", mode: "reps", series: [12, 12, 12], unite: "kg", charge: null, pas: 2.5, consigne: "Séance B" },
-  { nom: "Scaption", groupe: "Épaule et haut du corps", mode: "reps", series: [10, 10, 10], unite: "kg", charge: 2, pas: 1, consigne: "Séance A. Pouces en haut, jusqu'à 90°" },
+  { nom: "Scaption", rev: 1, groupe: "Épaule et haut du corps", mode: "reps", series: [10, 10, 10], unite: "kg", charge: 2, pas: 1, consigne: "Séance A. Jusqu'à hauteur d'épaules, jamais au-dessus. Pouces en haut, ou paumes vers le plafond (avant-bras)" },
   { nom: "Pompe plus inclinée", groupe: "Épaule et haut du corps", mode: "reps", series: [10, 10, 10], unite: "", charge: null, pas: 1, consigne: "Séance B. Mains sur banc, omoplates poussées en fin de mouvement" },
   { nom: "Iso rotation externe", groupe: "Épaule et haut du corps", mode: "secondes", series: [30, 30, 30, 30, 30], unite: "", charge: null, pas: 1, consigne: "Contre un montant, coude collé, 30-50 %, indolore" },
   { nom: "Iso abduction", groupe: "Épaule et haut du corps", mode: "secondes", series: [30, 30, 30, 30, 30], unite: "", charge: null, pas: 1, consigne: "Contre un montant, coude collé, 30-50 %, indolore" },
+  { nom: "Rotation externe couchée", rev: 1, nouveau: true, groupe: "Épaule et haut du corps", mode: "reps", series: [12, 12, 12], unite: "kg", charge: 1, pas: 0.5, parCote: true, consigne: "Repli si la poulie fait mal à droite : couché sur le côté, haltère léger, coude collé (serviette). Indolore" },
   { nom: "Développé landmine", groupe: "Épaule et haut du corps", mode: "reps", series: [10, 10, 10], unite: "kg", charge: null, pas: 2.5, parCote: true, consigne: "À partir de la 3e semaine si l'épaule est verte. Léger" },
   { nom: "Marche de l'ours", groupe: "Épaule et haut du corps", mode: "secondes", series: [30, 30, 30], unite: "", charge: null, pas: 1, consigne: "À partir de mi-décembre : préparation aux chutes" },
 
   // Jambes et hanches
   { nom: "Presse à cuisses", groupe: "Jambes et hanches", mode: "reps", series: [12, 12, 12], unite: "kg", charge: null, pas: 5, consigne: "Pieds à plat haut sur la plateforme, descente en 3 s" },
   { nom: "Leg curl", groupe: "Jambes et hanches", mode: "reps", series: [12, 12, 12], unite: "kg", charge: null, pas: 2.5, consigne: "Ischios, protection du genou" },
-  { nom: "Abducteurs", groupe: "Jambes et hanches", mode: "reps", series: [15, 15, 15], unite: "kg", charge: null, pas: 2.5, consigne: "Buste droit contre le dossier" },
+  { nom: "Abducteurs", rev: 1, groupe: "Jambes et hanches", mode: "reps", series: [15, 15, 15], unite: "kg", charge: 25, pas: 5, consigne: "Buste droit contre le dossier" },
   { nom: "Adducteurs", groupe: "Jambes et hanches", mode: "reps", series: [12, 12, 12], unite: "kg", charge: 25, pas: 2.5, consigne: "" },
   { nom: "Hip thrust", groupe: "Jambes et hanches", mode: "reps", series: [12, 12, 12], unite: "kg", charge: 20, pas: 2.5, consigne: "Dos sur banc" },
-  { nom: "SDT roumain", groupe: "Jambes et hanches", mode: "reps", series: [10, 10, 10], unite: "kg", charge: null, pas: 1, consigne: "Haltères, dos neutre, mouvement à la hanche" },
+  { nom: "SDT roumain", rev: 1, groupe: "Jambes et hanches", mode: "reps", series: [10, 10, 10], unite: "kg", charge: 20, pas: 1, consigne: "Haltères, dos neutre, mouvement à la hanche. Variante : paumes vers le plafond (avant-bras)" },
   { nom: "Split squat", groupe: "Jambes et hanches", mode: "reps", series: [10, 10, 10], unite: "kg", charge: null, pas: 1, parCote: true, consigne: "Séance B. Genou sur le 2e orteil" },
   { nom: "Chaise au mur", groupe: "Jambes et hanches", mode: "secondes", series: [30, 30, 30], unite: "", charge: null, pas: 1, consigne: "30 à 45 s" },
   { nom: "Pogo jumps", groupe: "Jambes et hanches", mode: "reps", series: [10, 10, 10], unite: "", charge: null, pas: 1, consigne: "À partir de mi-décembre, seulement si le tibia est calme" },
 
   // Pied et mollet
   { nom: "Soléaire assis", groupe: "Pied et mollet", mode: "reps", series: [12, 12, 12], unite: "kg", charge: { g: 14, d: 10 }, pas: 1, deuxCotes: true, consigne: "Les deux jambes ensemble, charge propre à chaque côté. Droite : +2 kg par semaine jusqu'à la symétrie" },
-  { nom: "Montées sur pointe", groupe: "Pied et mollet", mode: "reps", series: [10, 10, 10], unite: "", charge: null, pas: 1, parCote: true, consigne: "Debout, unipodal, vers 3 × 20 puis lestées" },
+  { nom: "Montées sur pointe", rev: 1, groupe: "Pied et mollet", mode: "reps", series: [10, 10, 10], unite: "", charge: null, pas: 1, parCote: true, consigne: "Debout, unipodal. À faire tôt dans la séance, avant le soléaire. Rester à 3 × 10 tant que le pied droit chauffe, même si c'est facile" },
 
   // Tronc
   { nom: "Planche latérale", groupe: "Tronc", mode: "secondes", series: [20, 20, 20], unite: "", charge: null, pas: 1, parCote: true, consigne: "Sur les pieds, vers 40 s" },
