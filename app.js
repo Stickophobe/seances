@@ -17,7 +17,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 function etatInitial() {
   return {
-    version: 1,
+    version: 2,
     exercices: window.EXERCICES_DEPART.map((e) => ({ id: uid(), parCote: false, archive: false, ...e })),
     seances: [],
     enCours: null,
@@ -28,6 +28,41 @@ function etatInitial() {
 let E;
 try { E = JSON.parse(localStorage.getItem(CLE)); } catch (_) { E = null; }
 if (!E || !Array.isArray(E.exercices)) E = etatInitial();
+
+const cl = (c) => (c && typeof c === "object" ? { ...c } : c);
+const egal = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/** v2 : « Soléaire assis G » et « D » deviennent un seul exercice à charge gauche / droite. */
+function migrer() {
+  if ((E.version || 1) >= 2) return;
+  const g = E.exercices.find((x) => x.nom === "Soléaire assis G");
+  const d = E.exercices.find((x) => x.nom === "Soléaire assis D");
+  if (g || d) {
+    const base = window.EXERCICES_DEPART.find((x) => x.deuxCotes);
+    const fus = { id: uid(), parCote: false, archive: false, ...base };
+    E.exercices.splice(E.exercices.indexOf(g || d), 0, fus);
+    const toutes = E.enCours ? [...E.seances, E.enCours] : E.seances;
+    for (const s of toutes) {
+      const eg = g && s.entrees.find((x) => x.exId === g.id);
+      const ed = d && s.entrees.find((x) => x.exId === d.id);
+      if (!eg && !ed) continue;
+      const ref = eg || ed;
+      const notes = [eg && eg.note ? "G : " + eg.note : "", ed && ed.note ? "D : " + ed.note : ""].filter(Boolean).join(" · ");
+      const ecart = eg && ed && !egal(eg.series, ed.series) ? "séries G " + eg.series.join(", ") + " / D " + ed.series.join(", ") : "";
+      const fusion = {
+        id: uid(), exId: fus.id, series: [...ref.series],
+        charge: { g: eg ? eg.charge ?? null : null, d: ed ? ed.charge ?? null : null },
+        ressenti: Math.max(eg?.ressenti || 0, ed?.ressenti || 0) || null, note: [ecart, notes].filter(Boolean).join(" · "),
+      };
+      const i = s.entrees.indexOf(ref);
+      s.entrees = s.entrees.filter((x) => x !== eg && x !== ed);
+      s.entrees.splice(Math.min(i, s.entrees.length), 0, fusion);
+    }
+    E.exercices = E.exercices.filter((x) => x !== g && x !== d);
+  }
+  E.version = 2;
+}
+migrer();
 
 function sauver() { localStorage.setItem(CLE, JSON.stringify(E)); }
 sauver();
@@ -59,6 +94,10 @@ function txtSeries(mode, series, parCote) {
   return t + (parCote ? " /côté" : "");
 }
 function txtCharge(unite, charge) {
+  if (charge && typeof charge === "object") {
+    const c = (v) => (v === null || v === undefined || v === "" ? "PdC" : nb(v));
+    return "G " + c(charge.g) + " · D " + c(charge.d) + (unite === "kg" ? " kg" : "");
+  }
   if (charge === null || charge === undefined || charge === "") return unite === "kg" ? "PdC" : "";
   return unite === "niveau" ? "niv. " + nb(charge) : nb(charge) + " " + unite;
 }
@@ -213,10 +252,10 @@ actions.nouvelle = (d) => {
     // On repart de la dernière fois, avec l'objectif plein (ex. 12, 12, 8 → 3 × 12).
     const max = Math.max(...der.series);
     series = der.series.map(() => max);
-    charge = der.charge;
+    charge = cl(der.charge);
   } else {
     series = [...e.series];
-    charge = e.charge;
+    charge = cl(e.charge);
   }
   brouillon = { cible: "enCours", entreeId: null, exId: e.id, series, charge, ressenti: null, note: "" };
   editeur();
@@ -224,7 +263,7 @@ actions.nouvelle = (d) => {
 
 actions.editer = (d) => {
   const en = E.enCours.entrees.find((x) => x.id === d.id);
-  brouillon = { cible: "enCours", entreeId: en.id, exId: en.exId, series: [...en.series], charge: en.charge, ressenti: en.ressenti, note: en.note || "" };
+  brouillon = { cible: "enCours", entreeId: en.id, exId: en.exId, series: [...en.series], charge: cl(en.charge), ressenti: en.ressenti, note: en.note || "" };
   editeur();
 };
 
@@ -233,17 +272,31 @@ function conseil(e) {
   const h = historique(e.id, brouillon.entreeId);
   const [a, b] = h;
   if (!a) return "";
-  const avecCharge = e.unite === "kg" || e.unite === "niveau";
+  const avecCharge = (e.unite === "kg" || e.unite === "niveau") && !e.deuxCotes;
   if (a.ressenti >= 4) {
+    if (e.deuxCotes) return `<div class="conseil baisse"><span>La dernière fois : <b>${RESSENTIS[a.ressenti].nom.toLowerCase()}</b> (${esc(txtPerf(e, a))}). Baisse la charge du côté qui a peiné.</span></div>`;
     const quoi = RESSENTIS[a.ressenti].nom.toLowerCase();
     return `<div class="conseil baisse"><span>La dernière fois : <b>${quoi}</b> (${esc(txtPerf(e, a))}). ${avecCharge && a.charge ? "Tu baisses la charge ?" : "Réduis les répétitions ou la durée."}</span>
       ${avecCharge && a.charge ? `<button data-a="charge" data-d="-1">− ${nb(e.pas)} ${e.unite === "kg" ? "kg" : ""}</button>` : ""}</div>`;
   }
-  if (b && a.ressenti && a.ressenti <= 2 && b.ressenti && b.ressenti <= 2 && a.charge === b.charge) {
+  if (b && a.ressenti && a.ressenti <= 2 && b.ressenti && b.ressenti <= 2 && egal(a.charge, b.charge)) {
     return `<div class="conseil monte"><span>Facile deux fois de suite : tu peux monter d'un cran.</span>
       ${avecCharge ? `<button data-a="charge" data-d="1">+ ${nb(e.pas)} ${e.unite === "kg" ? "kg" : ""}</button>` : ""}</div>`;
   }
   return `<div class="petit" style="margin:6px 4px">La dernière fois (${ilya(a.date)}) : ${esc(txtPerf(e, a))} ${a.ressenti ? "· " + RESSENTIS[a.ressenti].nom.toLowerCase() : ""}</div>`;
+}
+
+function compteur(e, titre, v, cote) {
+  const vide = v === null || v === undefined;
+  return `<div class="bloc">
+      <div class="etiquette"><span>${titre}</span><span>${vide && e.unite === "kg" ? "poids du corps" : ""}</span></div>
+      <div class="compteur">
+        <button data-a="charge" data-d="-1" data-cote="${cote}">−</button>
+        <input data-cote="${cote}" inputmode="decimal" value="${vide ? "" : nb(v)}" placeholder="${e.unite === "kg" ? "PdC" : "—"}">
+        <span class="unite">${e.unite === "kg" ? "kg" : ""}</span>
+        <button data-a="charge" data-d="1" data-cote="${cote}">+</button>
+      </div>
+    </div>`;
 }
 
 function editeur() {
@@ -256,6 +309,7 @@ function editeur() {
       <div class="pm"><button data-a="serie" data-i="${i}" data-d="-1">−</button><button data-a="serie" data-i="${i}" data-d="1">+</button></div>
     </div>`).join("");
   const avecCharge = e.unite === "kg" || e.unite === "niveau";
+  if (e.deuxCotes && (!b.charge || typeof b.charge !== "object")) b.charge = { g: b.charge ?? null, d: b.charge ?? null };
   ouvrir(`
     <div class="entete"><h3>${esc(e.nom)}</h3><button class="lien" data-a="fermer">Annuler</button></div>
     ${e.consigne ? `<div class="consigne">${esc(e.consigne)}</div>` : ""}
@@ -265,16 +319,7 @@ function editeur() {
       <div class="series">${series}</div>
       ${e.mode === "minutes" ? "" : `<div class="ajout-serie"><button data-a="moinsSerie">− une série</button><button data-a="plusSerie">+ une série</button></div>`}
     </div>
-    ${avecCharge ? `
-    <div class="bloc">
-      <div class="etiquette"><span>${e.unite === "kg" ? "Charge" : "Niveau"}</span><span>${b.charge === null ? (e.unite === "kg" ? "poids du corps" : "") : ""}</span></div>
-      <div class="compteur">
-        <button data-a="charge" data-d="-1">−</button>
-        <input id="charge" inputmode="decimal" value="${b.charge === null || b.charge === undefined ? "" : nb(b.charge)}" placeholder="${e.unite === "kg" ? "PdC" : "—"}">
-        <span class="unite">${e.unite === "kg" ? "kg" : ""}</span>
-        <button data-a="charge" data-d="1">+</button>
-      </div>
-    </div>` : ""}
+    ${avecCharge ? (e.deuxCotes ? [["g", "Gauche"], ["d", "Droite"]].map(([k, t]) => compteur(e, t, b.charge?.[k], k)).join("") : compteur(e, e.unite === "kg" ? "Charge" : "Niveau", b.charge, "")) : ""}
     <div class="bloc">
       <div class="etiquette"><span>Ressenti</span></div>
       <div class="ressentis">${RESSENTIS.slice(1).map((r) => `<button class="${b.ressenti === r.n ? "choisi" : ""}" data-a="ressenti" data-n="${r.n}">${pastille(r.n)}${r.nom}</button>`).join("")}</div>
@@ -287,11 +332,12 @@ function editeur() {
     <button class="bouton" data-a="valider">${b.entreeId ? "Enregistrer" : "Valider"}</button>
     ${b.entreeId ? `<button class="bouton danger" data-a="supprimerEntree">Retirer de la séance</button>` : ""}
   `, true);
-  const c = document.getElementById("charge");
-  if (c) c.addEventListener("input", () => {
+  document.querySelectorAll("input[data-cote]").forEach((c) => c.addEventListener("input", () => {
     const v = parseFloat(c.value.replace(",", "."));
-    brouillon.charge = isNaN(v) ? null : v;
-  });
+    const n = isNaN(v) ? null : v;
+    if (c.dataset.cote) { if (!brouillon.charge || typeof brouillon.charge !== "object") brouillon.charge = { g: null, d: null }; brouillon.charge[c.dataset.cote] = n; }
+    else brouillon.charge = n;
+  }));
   document.getElementById("noteEntree").addEventListener("input", (ev) => (brouillon.note = ev.target.value));
 }
 
@@ -309,9 +355,10 @@ actions.plusSerie = () => {
 actions.moinsSerie = () => { if (brouillon.series.length > 1) brouillon.series.pop(); editeur(); };
 actions.charge = (d) => {
   const e = ex(brouillon.exId);
-  const v = brouillon.charge ?? 0;
-  const n = Math.round((v + (+d.d) * e.pas) * 100) / 100;
-  brouillon.charge = n <= 0 ? (e.unite === "kg" ? null : 0) : n;
+  const lire = () => (d.cote ? brouillon.charge[d.cote] : brouillon.charge) ?? 0;
+  const n = Math.round((lire() + (+d.d) * e.pas) * 100) / 100;
+  const val = n <= 0 ? (e.unite === "kg" ? null : 0) : n;
+  if (d.cote) brouillon.charge[d.cote] = val; else brouillon.charge = val;
   editeur();
 };
 actions.ressenti = (d) => { brouillon.ressenti = +d.n; editeur(); };
@@ -341,6 +388,15 @@ actions.supprimerEntree = () => {
 
 /* ---------- Vue : où j'en suis ---------- */
 
+function evolution(h, val, prefixe) {
+  const v0 = val(h[0]);
+  if (v0 === null || v0 === undefined || typeof v0 === "object") return "";
+  const avant = h.find((x) => { const v = val(x); return v !== null && v !== undefined && typeof v !== "object" && v !== v0; });
+  if (!avant) return "";
+  const monte = v0 > val(avant);
+  return ` <span class="${monte ? "progression" : "regression"}">${prefixe ? prefixe + " " : ""}${monte ? "↑" : "↓"} depuis ${nb(val(avant))}</span>`;
+}
+
 function vueProgres() {
   const actifs = E.exercices.filter((e) => !e.archive);
   const faits = actifs.filter((e) => historique(e.id).length);
@@ -351,12 +407,9 @@ function vueProgres() {
     html += `<h2>${esc(g)}</h2><div class="liste">` + l.map((e) => {
       const h = historique(e.id);
       const a = h[0];
-      const avant = h.find((x) => x.charge !== a.charge && x.charge !== null && x.charge !== undefined);
-      let evol = "";
-      if (avant && a.charge !== null && a.charge !== undefined) {
-        const monte = a.charge > avant.charge;
-        evol = ` <span class="${monte ? "progression" : "regression"}">${monte ? "↑" : "↓"} depuis ${nb(avant.charge)}</span>`;
-      }
+      const evol = e.deuxCotes
+        ? [["g", "G"], ["d", "D"]].map(([k, t]) => evolution(h, (x) => x.charge?.[k], t)).join("")
+        : evolution(h, (x) => x.charge, "");
       return `<button class="ligne" data-a="voirEx" data-id="${e.id}">${pastille(a.ressenti)}
         <div class="corps"><div class="titre">${esc(e.nom)}</div><div class="detail">${esc(txtPerf(e, a))}${evol}</div></div>
         <span class="droite">${ilya(a.date)}</span><span class="chevron"></span></button>`;
@@ -382,6 +435,7 @@ actions.voirEx = (d) => {
 function vueHistorique() {
   const l = [...E.seances].reverse();
   let html = `<h1>Historique</h1><p class="sous">${l.length} séance${l.length > 1 ? "s" : ""}</p>`;
+  if (l.length) html += `<button class="bouton second" data-a="copierNotes">Copier mes commentaires</button>`;
   if (!l.length) return html + `<div class="carte vide">Aucune séance terminée.</div>`;
   let mois = "";
   for (const s of l) {
@@ -415,8 +469,29 @@ actions.voirSeance = (d) => {
 actions.editerPasse = (d) => {
   const s = E.seances.find((x) => x.id === d.s);
   const en = s.entrees.find((x) => x.id === d.id);
-  brouillon = { cible: s.id, entreeId: en.id, exId: en.exId, series: [...en.series], charge: en.charge, ressenti: en.ressenti, note: en.note || "" };
+  brouillon = { cible: s.id, entreeId: en.id, exId: en.exId, series: [...en.series], charge: cl(en.charge), ressenti: en.ressenti, note: en.note || "" };
   editeur();
+};
+
+actions.copierNotes = async () => {
+  const lignes = [];
+  for (const s of E.seances) {
+    const notes = s.entrees.filter((en) => en.note);
+    if (!notes.length && !s.note) continue;
+    lignes.push("## " + jour(s.date));
+    if (s.note) lignes.push("Séance : " + s.note);
+    for (const en of notes) {
+      const e = ex(en.exId);
+      lignes.push("- " + (e ? e.nom + " (" + txtPerf(e, en) + (en.ressenti ? ", " + RESSENTIS[en.ressenti].nom.toLowerCase() : "") + ")" : "?") + " : " + en.note);
+    }
+    lignes.push("");
+  }
+  if (!lignes.length) { toast("Aucun commentaire pour l'instant"); return; }
+  const texte = "Commentaires de mes séances (appli Séances)\n\n" + lignes.join("\n");
+  try { await navigator.clipboard.writeText(texte); toast("Copié : colle-le à Claude"); }
+  catch (_) {
+    try { await navigator.share({ text: texte }); } catch (__) { toast("Copie impossible"); }
+  }
 };
 
 actions.supprimerSeance = (d) => {
@@ -467,7 +542,8 @@ function dessinerFiche() {
       ${f.unite ? `<div style="margin-top:10px" class="petit">Pas des boutons + et − : <input class="champ" id="fPas" inputmode="decimal" style="width:90px;display:inline-block" value="${nb(f.pas)}"></div>` : ""}</div>
     <div class="bloc"><div class="etiquette">Par défaut (première fois)</div>
       <input class="champ" id="fSeries" value="${esc(f.series.join(", "))}" placeholder="12, 12, 12">
-      <label class="case"><input type="checkbox" id="fCote" ${f.parCote ? "checked" : ""}> Par côté</label></div>
+      <label class="case"><input type="checkbox" id="fCote" ${f.parCote ? "checked" : ""}> Par côté</label>
+      ${f.unite ? `<label class="case"><input type="checkbox" id="fDeux" ${f.deuxCotes ? "checked" : ""}> Charge différente à gauche et à droite</label>` : ""}</div>
     <div class="bloc"><div class="etiquette">Consigne</div><textarea id="fConsigne">${esc(f.consigne)}</textarea></div>
     <div style="height:14px"></div>
     <button class="bouton" data-a="ficheOk">Enregistrer</button>
@@ -483,6 +559,12 @@ function lireFiche() {
   const s = v("fSeries").value.split(/[,;\s×x*]+/).map((x) => parseInt(x, 10)).filter((x) => x > 0);
   if (s.length) fiche.series = s;
   fiche.parCote = v("fCote").checked;
+  if (v("fDeux")) {
+    fiche.deuxCotes = v("fDeux").checked;
+    const c = fiche.charge;
+    if (fiche.deuxCotes && (!c || typeof c !== "object")) fiche.charge = { g: c ?? null, d: c ?? null };
+    if (!fiche.deuxCotes && c && typeof c === "object") fiche.charge = c.g ?? null;
+  } else if (fiche.deuxCotes) { fiche.deuxCotes = false; fiche.charge = null; }
   fiche.consigne = v("fConsigne").value.trim();
 }
 

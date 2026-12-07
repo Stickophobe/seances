@@ -31,8 +31,7 @@ window.EXERCICES_DEPART = [
   { nom: "Pogo jumps", groupe: "Jambes et hanches", mode: "reps", series: [10, 10, 10], unite: "", charge: null, pas: 1, consigne: "À partir de mi-décembre, seulement si le tibia est calme" },
 
   // Pied et mollet
-  { nom: "Soléaire assis G", groupe: "Pied et mollet", mode: "reps", series: [12, 12, 12], unite: "kg", charge: 12, pas: 1, consigne: "Tempo lent, 12 à 14 kg" },
-  { nom: "Soléaire assis D", groupe: "Pied et mollet", mode: "reps", series: [12, 12, 12], unite: "kg", charge: 6, pas: 1, consigne: "+2 kg par semaine jusqu'à la symétrie" },
+  { nom: "Soléaire assis", groupe: "Pied et mollet", mode: "reps", series: [12, 12, 12], unite: "kg", charge: { g: 14, d: 10 }, pas: 1, deuxCotes: true, consigne: "Les deux jambes ensemble, charge propre à chaque côté. Droite : +2 kg par semaine jusqu'à la symétrie" },
   { nom: "Montées sur pointe", groupe: "Pied et mollet", mode: "reps", series: [10, 10, 10], unite: "", charge: null, pas: 1, parCote: true, consigne: "Debout, unipodal, vers 3 × 20 puis lestées" },
 
   // Tronc
