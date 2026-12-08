@@ -460,16 +460,15 @@ actions.voirEx = (d) => {
 function vueHistorique() {
   const l = [...E.seances].reverse();
   let html = `<h1>Historique</h1><p class="sous">${l.length} séance${l.length > 1 ? "s" : ""}</p>`;
-  if (l.length) html += `<button class="bouton second" data-a="copierNotes">Copier mes commentaires</button>`;
   if (!l.length) return html + `<div class="carte vide">Aucune séance terminée.</div>`;
   let mois = "";
   for (const s of l) {
     const m = new Date(s.date).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
     if (m !== mois) { html += (mois ? `</div>` : "") + `<h2>${m}</h2><div class="liste">`; mois = m; }
     const noms = s.entrees.map((en) => ex(en.exId)?.nom).filter(Boolean);
-    html += `<button class="ligne" data-a="voirSeance" data-id="${s.id}">
-      <div class="corps"><div class="titre">${esc(jour(s.date))}</div><div class="detail">${esc(noms.slice(0, 4).join(", "))}${noms.length > 4 ? "…" : ""}</div></div>
-      <span class="droite">${s.entrees.length} ex.</span><span class="chevron"></span></button>`;
+    html += `<div class="ligne-double"><button class="ligne" data-a="voirSeance" data-id="${s.id}">
+      <div class="corps"><div class="titre">${esc(jour(s.date))}</div><div class="detail">${s.entrees.length} ex. · ${esc(noms.slice(0, 3).join(", "))}${noms.length > 3 ? "…" : ""}</div></div>
+      <span class="chevron"></span></button><button class="copier" data-a="copierSeance" data-id="${s.id}">Copier</button></div>`;
   }
   return html + `</div>`;
 }
@@ -488,6 +487,7 @@ actions.voirSeance = (d) => {
         <span class="chevron"></span></button>`;
     }).join("")}</div>
     <div style="height:14px"></div>
+    <button class="bouton second" data-a="copierSeance" data-id="${s.id}">Copier la séance</button>
     <button class="bouton danger" data-a="supprimerSeance" data-id="${s.id}">Supprimer la séance</button>`);
 };
 
@@ -498,22 +498,18 @@ actions.editerPasse = (d) => {
   editeur();
 };
 
-actions.copierNotes = async () => {
-  const lignes = [];
-  for (const s of E.seances) {
-    const notes = s.entrees.filter((en) => en.note);
-    if (!notes.length && !s.note) continue;
-    lignes.push("## " + jour(s.date));
-    if (s.note) lignes.push("Séance : " + s.note);
-    for (const en of notes) {
-      const e = ex(en.exId);
-      lignes.push("- " + (e ? e.nom + " (" + txtPerf(e, en) + (en.ressenti ? ", " + RESSENTIS[en.ressenti].nom.toLowerCase() : "") + ")" : "?") + " : " + en.note);
-    }
-    lignes.push("");
+/** Copie une séance (toutes ses entrées, avec les commentaires) pour la coller à Claude. */
+actions.copierSeance = async (d) => {
+  const s = E.seances.find((x) => x.id === d.id);
+  if (!s) return;
+  const lignes = ["Séance du " + jour(s.date) + " (appli Séances)", ""];
+  if (s.note) lignes.push("Note de séance : " + s.note, "");
+  for (const en of s.entrees) {
+    const e = ex(en.exId);
+    lignes.push("- " + (e ? e.nom + " (" + txtPerf(e, en) + (en.ressenti ? ", " + RESSENTIS[en.ressenti].nom.toLowerCase() : "") + ")" : "?") + (en.note ? " : " + en.note : ""));
   }
-  if (!lignes.length) { toast("Aucun commentaire pour l'instant"); return; }
-  const texte = "Commentaires de mes séances (appli Séances)\n\n" + lignes.join("\n");
-  try { await navigator.clipboard.writeText(texte); toast("Copié : colle-le à Claude"); }
+  const texte = lignes.join("\n");
+  try { await navigator.clipboard.writeText(texte); toast("Séance copiée : colle-la à Claude"); }
   catch (_) {
     try { await navigator.share({ text: texte }); } catch (__) { toast("Copie impossible"); }
   }

@@ -4,7 +4,7 @@
 // pas : incrément des boutons + et − de la charge.
 window.EXERCICES_DEPART = [
   // Échauffement et cardio
-  { nom: "Vélo échauffement", rev: 1, groupe: "Échauffement et cardio", mode: "minutes", series: [10], unite: "niveau", charge: 14, pas: 1, consigne: "Paliers de 2 min : niveau 8, 10, 12, 14, puis 1 min à 12 et 1 min à 10. Note le niveau du palier le plus haut" },
+  { nom: "Vélo échauffement", rev: 2, groupe: "Échauffement et cardio", mode: "minutes", series: [10], unite: "niveau", charge: 14, pas: 1, consigne: "Paliers de 2 min : niveau 8, 10, 12, 14, puis 1 min à 12 et 1 min à 10. Cadence de 50 à 60 tours par minute. Note le niveau du palier le plus haut" },
   { nom: "Vélo intervalles", groupe: "Échauffement et cardio", mode: "minutes", series: [9], unite: "niveau", charge: null, pas: 1, consigne: "6 × (30 s vite / 60 s lent)" },
 
   // Épaule et haut du corps
@@ -21,14 +21,14 @@ window.EXERCICES_DEPART = [
   { nom: "Marche de l'ours", groupe: "Épaule et haut du corps", mode: "secondes", series: [30, 30, 30], unite: "", charge: null, pas: 1, consigne: "À partir de mi-décembre : préparation aux chutes" },
 
   // Jambes et hanches
-  { nom: "Presse à cuisses", groupe: "Jambes et hanches", mode: "reps", series: [12, 12, 12], unite: "kg", charge: null, pas: 5, consigne: "Pieds à plat haut sur la plateforme, descente en 3 s" },
+  { nom: "Presse à cuisses", rev: 1, groupe: "Jambes et hanches", mode: "reps", series: [10, 10, 10], unite: "kg", charge: 30, pas: 5, consigne: "Séance ski. Pieds à plat haut sur la plateforme, descente en 3 s. En alternance avec la chaise au mur : la charge est plus basse que si on la faisait seule" },
   { nom: "Leg curl", groupe: "Jambes et hanches", mode: "reps", series: [12, 12, 12], unite: "kg", charge: null, pas: 2.5, consigne: "Ischios, protection du genou" },
   { nom: "Abducteurs (externes)", ancienNom: "Abducteurs", rev: 2, groupe: "Jambes et hanches", mode: "reps", series: [15, 15, 15], unite: "kg", charge: 25, pas: 5, consigne: "Machine à abducteurs, on écarte les jambes. Buste droit contre le dossier. Paliers de 5 kg" },
-  { nom: "Adducteurs (internes)", ancienNom: "Adducteurs", rev: 2, groupe: "Jambes et hanches", mode: "reps", series: [12, 12, 12], unite: "kg", charge: 25, pas: 5, consigne: "Machine à adducteurs, on serre les jambes. Paliers de 5 kg" },
+  { nom: "Adducteurs (internes)", ancienNom: "Adducteurs", rev: 3, groupe: "Jambes et hanches", mode: "reps", series: [15, 15, 15], unite: "kg", charge: 5, pas: 5, consigne: "Machine à adducteurs, on serre les jambes. Reprise après la douleur des adducteurs de fin novembre : +5 kg seulement après deux séances indolores, pendant et le lendemain" },
   { nom: "Hip thrust", groupe: "Jambes et hanches", mode: "reps", series: [12, 12, 12], unite: "kg", charge: 20, pas: 2.5, consigne: "Dos sur banc" },
   { nom: "SDT roumain", rev: 1, groupe: "Jambes et hanches", mode: "reps", series: [10, 10, 10], unite: "kg", charge: 20, pas: 1, consigne: "Haltères, dos neutre, mouvement à la hanche. Variante : paumes vers le plafond (avant-bras)" },
   { nom: "Split squat", groupe: "Jambes et hanches", mode: "reps", series: [10, 10, 10], unite: "kg", charge: null, pas: 1, parCote: true, consigne: "Séance B. Genou sur le 2e orteil" },
-  { nom: "Chaise au mur", groupe: "Jambes et hanches", mode: "secondes", series: [30, 30, 30], unite: "", charge: null, pas: 1, consigne: "30 à 45 s" },
+  { nom: "Chaise au mur", rev: 1, groupe: "Jambes et hanches", mode: "secondes", series: [30, 30, 30], unite: "", charge: null, pas: 1, consigne: "Séance ski. 30 à 45 s, en alternance avec la presse à cuisses" },
   { nom: "Pogo jumps", groupe: "Jambes et hanches", mode: "reps", series: [10, 10, 10], unite: "", charge: null, pas: 1, consigne: "À partir de mi-décembre, seulement si le tibia est calme" },
 
   // Pied et mollet
@@ -36,7 +36,7 @@ window.EXERCICES_DEPART = [
   { nom: "Montées sur pointe", rev: 1, groupe: "Pied et mollet", mode: "reps", series: [10, 10, 10], unite: "", charge: null, pas: 1, parCote: true, consigne: "Debout, unipodal. À faire tôt dans la séance, avant le soléaire. Rester à 3 × 10 tant que le pied droit chauffe, même si c'est facile" },
 
   // Tronc
-  { nom: "Planche latérale", groupe: "Tronc", mode: "secondes", series: [20, 20, 20], unite: "", charge: null, pas: 1, parCote: true, consigne: "Sur les pieds, vers 40 s" },
+  { nom: "Planche latérale", rev: 1, groupe: "Tronc", mode: "secondes", series: [20, 20, 20], unite: "", charge: null, pas: 1, parCote: true, consigne: "20 s sur les deux pieds, puis jambe du dessus levée vers le plafond : les secondes notées sont celles jambe levée. Si le pied droit chauffe en appui sur la tranche : pied du dessus posé devant l'autre" },
   { nom: "Position creuse", groupe: "Tronc", mode: "secondes", series: [20, 20, 20, 20], unite: "", charge: null, pas: 1, consigne: "Hollow hold, 20 à 30 s" },
   { nom: "Pallof press", groupe: "Tronc", mode: "secondes", series: [10, 10, 10], unite: "kg", charge: null, pas: 1.25, parCote: true, consigne: "Poulie légère, bras près du corps" },
 
